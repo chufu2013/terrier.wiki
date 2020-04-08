@@ -7,10 +7,53 @@ The current terrier system’s execution engine only supports single-threaded ve
 ## Scope
 This project can be mainly divided into two components. First component is ParallelScan on C++ side, where each thread worker will only scan a part of the data table. The second component is to support the compilation of ParallelScan on the codegen side.
 * **Parallel Scan**:  
-The parallel scan on C++ side needs to partition the table, which requires changes to DataTable and SqlTable(which will invoke functions in DataTable). Also TableVectorIterator needs to invoke the scan function with a given range of blocks. The ParallelScan function that creates and distributes work to multiple threads is also implemented inside TableVectorIterator. As a result, following files were changed:  
+The parallel scan on C++ side needs to partition the table, which requires changes to DataTable and SqlTable(which will invoke functions in DataTable). Also TableVectorIterator needs to invoke the scan function with a given range of blocks. The ParallelScan function that creates and distributes work to multiple threads is also implemented inside TableVectorIterator. As a result, following files were changed: 
+```
+src/execution/sql/table_vector_iterator.cpp
+src/include/execution/sql/table_vector_iterator.h
+src/include/storage/data_table.h
+src/storage/data_table.cpp 
+src/include/storage/sql_table.h 
+src/storage/sql_table.cpp
+src/execution/vm/vm.cpp 
+src/include/execution/vm/bytecode_handlers.h
+test/execution/table_vector_iterator_test.cpp
+``` 
 
 * **Codegen**:  
-We followed along the whole codegen and compilation process of a sequential scan query and the listed files are what we’ve been modifying. To get to the goal of building an executable_query, the system lets the compiler produce the pipeline function, generate the main tpl function, and then compile the bytecode. This is the main structure of tpl codegen and compilation, and the main files involved are listed below. Notice that currently we’re just modifying other operators in order to comply with the function signature in the parent class. The only operator we’re working on is seq_scan_translator.
+We followed along the whole codegen and compilation process of a sequential scan query and the listed files are what we’ve been modifying. To get to the goal of building an executable_query, the system lets the compiler produce the pipeline function, generate the main tpl function, and then compile the bytecode. This is the main structure of tpl codegen and compilation, and the main files involved are listed below. Notice that currently we’re just modifying other operators in order to comply with the function signature in the parent class. The only operator we’re working on is seq_scan_translator.  
+```
+ src/execution/compiler/codegen.cpp                             
+ src/execution/compiler/compiler.cpp                                 
+ src/execution/compiler/operator/seq_scan_translator.cpp         
+ src/execution/compiler/pipeline.cpp                                 
+ src/execution/executable_query.cpp                                  
+ src/execution/sema/sema_builtin.cpp                      
+ src/execution/vm/bytecode_emitter.cpp                     
+ src/execution/vm/bytecode_generator.cpp                    
+ src/execution/vm/vm.cpp                                     
+ src/include/execution/compiler/codegen.h                            
+ src/include/execution/compiler/operator/aggregate_translator.h   
+ src/include/execution/compiler/operator/delete_translator.h       
+ src/include/execution/compiler/operator/hash_join_translator.h     
+ src/include/execution/compiler/operator/index_join_translator.h     
+ src/include/execution/compiler/operator/index_scan_translator.h     
+ src/include/execution/compiler/operator/insert_translator.h       
+ src/include/execution/compiler/operator/limit_translator.h          
+ src/include/execution/compiler/operator/nested_loop_translator.h    
+ src/include/execution/compiler/operator/operator_translator.h     
+ src/include/execution/compiler/operator/output_translator.h       
+ src/include/execution/compiler/operator/projection_translator.h     
+ src/include/execution/compiler/operator/seq_scan_translator.h       
+ src/include/execution/compiler/operator/sort_translator.h          
+ src/include/execution/compiler/operator/static_aggregate_translator.h 
+ src/include/execution/compiler/operator/update_translator.h        
+ src/include/execution/compiler/pipeline.h                   
+ src/include/execution/vm/bytecode_emitter.h                        
+ src/include/execution/vm/bytecode_handlers.h                         
+ src/include/execution/vm/bytecodes.h                                  
+ test/execution/compiler_test.cpp   
+```
 
 
 ## Architectural Design
