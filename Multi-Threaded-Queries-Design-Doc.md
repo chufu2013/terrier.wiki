@@ -60,7 +60,7 @@ We followed along the whole codegen and compilation process of a sequential scan
 >Explain the input and output of the component, describe interactions and breakdown the smaller components if any. Include diagrams if appropriate.
 
 ## Design Rationale
-For ParallelScan, we choose to use TBB to take care of concurrent scan instead of developing our own threadPoolManagerm, since it’s more straightforward and meets what we needed. We used tbb::blocked_range to decide the partition of table, and use tbb::parallel_for to invoke multiple thread workers to perform the scan within a specified block range. Each thread will have its own TableVectorIterator and ProjectedColumn.  
+For ParallelScan, we choose to use TBB to take care of concurrent scan instead of developing our own threadPoolManager, since it’s more straightforward and meets what we needed. We used tbb::blocked_range to decide the partition of table, and use tbb::parallel_for to invoke multiple thread workers to perform the scan within a specified block range. Each thread will have its own TableVectorIterator and ProjectedColumn.  
 Currently all threads will write to a shared parent output operator, which acquires a lock on its buffer. An alternative approach is to have each thread writing to its own buffer and combine them together afterwards. This can be a potential improvement that we need to research more after getting the pipeline running first.
 
 
