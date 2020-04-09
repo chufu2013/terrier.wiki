@@ -57,7 +57,9 @@ We followed along the whole codegen and compilation process of a sequential scan
 
 
 ## Architectural Design
->Explain the input and output of the component, describe interactions and breakdown the smaller components if any. Include diagrams if appropriate.
+Here’s an overview of the parallel execution architecture. Once the optimizer splits out a physical plan of the query, the system will generate two sets of tpl code, depending on the choice of serial or parallel execution. For serial mode, Codegen will generate the same tpl code as before, or a slightly different parallel version of the scan function for parallel execution. Then, instead of directly invoking the scan function using only one thread, the compiled code will first call into a C++ function that spawns multiple threads to invoke the scan function, where each thread is assigned with a different portion of the table. The results of these threads will later be aggregated into a single output buffer.
+
+[System Architecture of Multi-threaded Query](https://drive.google.com/file/d/1eY5lD7Paj8cznlnwGPxmZbMhgadgLAAU/view?usp=sharing)
 
 ## Design Rationale
 For ParallelScan, we choose to use TBB to take care of concurrent scan instead of developing our own threadPoolManager, since it’s more straightforward and meets what we needed. We used `tbb::blocked_range` to decide the partition of table, and use `tbb::parallel_for` to invoke multiple thread workers to perform the scan within a specified block range. Each thread will have its own TableVectorIterator and ProjectedColumn.  
